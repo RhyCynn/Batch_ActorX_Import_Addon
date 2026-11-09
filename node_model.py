@@ -6,6 +6,8 @@
 
 """model node and controls drawing."""
 
+from uuid import uuid4
+
 import bpy
 from bpy.props import PointerProperty, StringProperty
 from bpy.types import Context, Node, NodeLink, NodeSocket, UILayout
@@ -46,7 +48,6 @@ class ActorXModelSocketOut(NodeSocket):
 
     def draw_color(self, context: Context, node: Node) -> dict:
         return hex_to_rgba(config.user_settings["socket_colors"]["model_socket"])
-        # return node_colors["model_socket"]
 
 
 # --------------------------------------------------------------------------------------------------
@@ -86,6 +87,11 @@ class ActorXModelNode(Node):
         set_defaults(self.ax_model_props.specular_map, "AxSpecularMap")
         set_defaults(self.ax_model_props.normal_map, "AxNormalMap")
 
+        self.ax_model_props["node_uuid"] = str(uuid4())
+        # self["node_uuid"] = self.ax_model_props["node_uuid"]
+        self.ax_model_props["parent_node_uuid"] = ""
+        # self["parent_node_uuid"] = self.ax_model_props["parent_node_uuid"]
+
         socket_out = self.outputs.new(type="ActorXModelSocketOut", name="model_socket")
         socket_out.display_shape = "CIRCLE"
 
@@ -100,6 +106,13 @@ class ActorXModelNode(Node):
 
         self.width = config.user_settings["model_node"]["default_width"]
         self.color = hex_to_rgba(config.user_settings["model_node"]["node_color"])
+
+    # ----------------------------------------------------------------------------------------------
+    def copy(self, node):
+        self.ax_model_props["node_uuid"] = str(uuid4())
+        # self["node_uuid"] = self.ax_model_props["node_uuid"]
+        self.ax_model_props["parent_node_uuid"] = ""
+        # self["parent_node_uuid"] = self.ax_model_props["parent_node_uuid"]
 
     # ----------------------------------------------------------------------------------------------
     def insert_link(self, link: NodeLink):
@@ -233,6 +246,11 @@ def draw_ax_model_props(
         col.prop(model_node.ax_model_props, "conjugate_non_root")
         col.prop(model_node.ax_model_props, "from_axis_forward")
         col.prop(model_node.ax_model_props, "from_axis_up")
+
+    if config.debug_flags["node_uuids"]["node_model"]:
+        col.use_property_split = False
+        col.prop(model_node.ax_model_props, "node_uuid")
+        col.prop(model_node.ax_model_props, "parent_node_uuid")
 
 
 # --------------------------------------------------------------------------------------------------

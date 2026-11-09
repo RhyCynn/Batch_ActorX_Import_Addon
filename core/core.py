@@ -62,20 +62,20 @@ def set_defaults(driver, template_key):
 
 
 # --------------------------------------------------------------------------------------------------
-def update_parent_name(self, context):
-    """this updates the static parent name from the dropdown. it is required due to getting the
-    wrong value directly from the dropdown when the last model in the list is not selected."""
+# def update_parent_name(self, context):
+#     """this updates the static parent name from the dropdown. it is required due to getting the
+#     wrong value directly from the dropdown when the last model in the list is not selected."""
 
-    self.parent_name = self.parent_model
+#     self.parent_name = self.parent_model
 
 
 # --------------------------------------------------------------------------------------------------
-def get_actorx_models(context: Context, scene: Scene):
-    """this sets the parent model enum to a static list as the nodes do not need to get a list."""
+# def get_actorx_models(context: Context, scene: Scene):
+#     """this sets the parent model enum to a static list as the nodes do not need to get a list."""
 
-    parent_model = [("no_parent", "No Parent", "")]
+#     parent_model = [("no_parent", "No Parent", "")]
 
-    return parent_model
+#     return parent_model
 
 
 # --------------------------------------------------------------------------------------------------
@@ -109,23 +109,30 @@ class Configuration:
 
     script_path: Path = Path(__file__).resolve().parent.parent
     configuration_path: Path = script_path / "configuration"
+    user_drivers: Path = script_path / "user_drivers"
 
-    # definitions and enum property settings for linking armatures by pose bones
+    # driver template used to load defaults into the properties
+    driver_template: ClassVar[dict] = {}
+
+    # blender object name prefixes
+    prefixes: ClassVar[dict] = {}
+
+    # armature linking definitions
     armature_links: ClassVar[dict] = {}
     parent_link: ClassVar[list] = []
     # parent_link: ClassVar[list] = [("no_link", "No Link", "")]
 
-    # list of texture maps
-    asset_filenames: ClassVar[dict] = {}
-
-    # folder that contains import driver dumps
-    user_drivers: Path = script_path / "user_drivers"
-
     # user preferences
     user_settings: ClassVar[dict] = {}
 
-    # action filters
+    # list of texture maps
+    asset_filenames: ClassVar[dict] = {}
+
+    # animation action filters
     action_filters: ClassVar[dict] = {}
+
+    # debugging output flags
+    debug_flags: ClassVar[dict] = {}
 
     # ----------------------------------------------------------------------------------------------
     @classmethod
@@ -145,5 +152,8 @@ class Configuration:
         # user preferences
         cls.user_settings = load_json_file(cls.configuration_path / "user_settings.json")
 
-        # blender object name prefixes
+        # animation action filters
         cls.action_filters = load_json_file(cls.configuration_path / "action_filters.json")
+
+        # debugging output flags
+        cls.debug_flags = load_json_file(cls.configuration_path / "debug_flags.json")

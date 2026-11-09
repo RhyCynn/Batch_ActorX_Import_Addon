@@ -15,7 +15,9 @@ from bpy_extras.io_utils import ImportHelper
 from magicattr import get
 
 from .core.core import MatFileReadError, MissingImportFileName
+
 from .processor import walk_import_nodes
+from .dump_tree import dump_import_nodes
 
 
 # --------------------------------------------------------------------------------------------------
@@ -203,10 +205,51 @@ class ACTORXNODE_OT_RunImport(Operator):
 
 
 # --------------------------------------------------------------------------------------------------
+class ACTORXNODE_OT_DumpImport(Operator):
+    """TODO: dump the uilists / node-tree to json / yaml."""
+
+    bl_idname = "actorx.dump_import"
+    bl_label = "Dump Import"
+    bl_options = {"UNDO", "PRESET"}
+    source_repr: StringProperty(default="", options={"HIDDEN"})
+
+    # ----------------------------------------------------------------------------------------------
+    @classmethod
+    def poll(cls, context: Context):
+        return True
+
+    # ----------------------------------------------------------------------------------------------
+    def execute(self, context):
+        node_ax_import = bpy.context.scene.node_ax_import
+
+        try:
+            dump_import_nodes(context, self.source_repr)
+            node_ax_import["import_status"] = "Finished"
+            return {"FINISHED"}
+        except MissingImportFileName:
+            node_ax_import["import_status"] = "Error"
+            self.report({"ERROR"}, "The import failed with a missing file name. See the console.")
+            return {"CANCELLED"}
+        except MatFileReadError:
+            node_ax_import["import_status"] = "Error"
+            self.report({"ERROR"}, "The import failed with a mat file read error. See the console.")
+            return {"CANCELLED"}
+        except RuntimeError as e:
+            node_ax_import["import_status"] = "Error"
+            print()
+            print("A runtime error occurred")
+            print()
+            print(e)
+            self.report({"ERROR"}, "The import failed with a runtime error. See the console.")
+            return {"CANCELLED"}
+
+
+# --------------------------------------------------------------------------------------------------
 classes = [
     ACTORXNODE_OT_AddFile,
     ACTORXNODE_OT_AddFolder,
     ACTORXNODE_OT_RunImport,
+    ACTORXNODE_OT_DumpImport,
     ACTORXNODE_OT_AddModelInputSocket,
     ACTORXNODE_OT_AddMeshInputSocket,
     ACTORXNODE_OT_AddAnimationInputSocket,

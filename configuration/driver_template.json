@@ -43,7 +43,16 @@
         "to_axis_up": "Z",
         "use_translation": true,
         "interpolation": "QUART",
-        "easing": "AUTO"
+        "easing": "AUTO",
+        "node_location_x": 0,
+        "node_location_y": 0,
+        "node_height": 0,
+        "node_width": 0,
+        "node_color_r": 0,
+        "node_color_g": 0,
+        "node_color_b": 0,
+        "node_uuid": "",
+        "parent_node_uuid": ""
     },
     "AxMesh":{
         "import_what": "Mesh",
@@ -58,7 +67,16 @@
         "from_axis_forward": "X",
         "from_axis_up": "Z",
         "to_axis_forward": "Y",
-        "to_axis_up": "Z"
+        "to_axis_up": "Z",
+        "node_location_x": 0,
+        "node_location_y": 0,
+        "node_height": 0,
+        "node_width": 0,
+        "node_color_r": 0,
+        "node_color_g": 0,
+        "node_color_b": 0,
+        "node_uuid": "",
+        "parent_node_uuid": ""
     },
     "AxModel":{
         "import_what": "Model",
@@ -73,7 +91,7 @@
         "to_axis_forward": "Y",
         "to_axis_up": "Z",
         "parent_name": "",
-        "parent_model": "no_parent",
+        "parent_model": "",
         "parent_link": "no_link",
         "builder": "direct_matrix",
         "plus_vector": "010",
@@ -86,7 +104,16 @@
         "remove_doubles": true,
         "smooth_shading": true,
         "invert_green_channel": true,
-        "rebuild_blue_channel": false
+        "rebuild_blue_channel": false,
+        "node_location_x": 0,
+        "node_location_y": 0,
+        "node_height": 0,
+        "node_width": 0,
+        "node_color_r": 0,
+        "node_color_g": 0,
+        "node_color_b": 0,
+        "node_uuid": "",
+        "parent_node_uuid": ""
     },
     "AxAsset":{
         "import_what": "Asset",
@@ -98,6 +125,15 @@
         "import_what": "Batch",
         "asset_folder_index": -1,
         "model_index": -1,
-        "blender_collection": "ActorX Import"
+        "blender_collection": "ActorX Import",
+        "node_location_x": 0,
+        "node_location_y": 0,
+        "node_height": 0,
+        "node_width": 0,
+        "node_color_r": 0,
+        "node_color_g": 0,
+        "node_color_b": 0,
+        "node_uuid": "",
+        "parent_node_uuid": ""
     }
 }

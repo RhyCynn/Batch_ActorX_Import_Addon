@@ -6,6 +6,8 @@
 
 """animation node and controls drawing."""
 
+from uuid import uuid4
+
 import bpy
 from bpy.props import PointerProperty, StringProperty
 from bpy.types import Context, Node, NodeLink, NodeSocket, UILayout
@@ -56,6 +58,11 @@ class ActorXAnimationNode(Node):
 
         set_defaults(self.ax_animation_props, "AxAnimation")
 
+        self.ax_animation_props["node_uuid"] = str(uuid4())
+        # self["node_uuid"] = self.ax_animation_props["node_uuid"]
+        self.ax_animation_props["parent_node_uuid"] = ""
+        # self["parent_node_uuid"] = self.ax_animation_props["parent_node_uuid"]
+
         socket_out = self.outputs.new(type="ActorXAnimationSocketOut", name="animation_socket")
         socket_out.display_shape = "CIRCLE"
 
@@ -64,6 +71,13 @@ class ActorXAnimationNode(Node):
 
         self.width = config.user_settings["animation_node"]["default_width"]
         self.color = hex_to_rgba(config.user_settings["animation_node"]["node_color"])
+
+    # ----------------------------------------------------------------------------------------------
+    def copy(self, node):
+        self.ax_animation_props["node_uuid"] = str(uuid4())
+        # self["node_uuid"] = self.ax_animation_props["node_uuid"]
+        self.ax_animation_props["parent_node_uuid"] = ""
+        # self["parent_node_uuid"] = self.ax_animation_props["parent_node_uuid"]
 
     # ----------------------------------------------------------------------------------------------
     def insert_link(self, link: NodeLink) -> None:
@@ -127,6 +141,11 @@ def draw_ax_animation_props(
         col.prop(animation_node.ax_animation_props, "conjugate_non_root")
         col.prop(animation_node.ax_animation_props, "to_axis_forward")
         col.prop(animation_node.ax_animation_props, "to_axis_up")
+
+    if config.debug_flags["node_uuids"]["node_animation"]:
+        col.use_property_split = False
+        col.prop(animation_node.ax_animation_props, "node_uuid")
+        col.prop(animation_node.ax_animation_props, "parent_node_uuid")
 
 
 # --------------------------------------------------------------------------------------------------

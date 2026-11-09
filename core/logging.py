@@ -6,6 +6,7 @@
 """console logging. this is old code that has never been tuned well."""
 
 from functools import wraps
+from pathlib import Path
 
 from mathutils import Quaternion, Vector
 
@@ -15,15 +16,15 @@ suppress_trace_values = False
 
 # --------------------------------------------------------------------------------------------------
 # dump the number of psk records to the console for debugging
-debug_dump = dict(
-    points=0,
-    wedges=0,
-    faces=0,
-    materials=0,
-    bones=0,
-    weights=0,
-    extrauvs=0,
-)
+# debug_dump_psk = dict(
+#     points=0,
+#     wedges=0,
+#     faces=0,
+#     materials=0,
+#     bones=0,
+#     weights=0,
+#     extrauvs=0,
+# )
 
 
 # --------------------------------------------------------------------------------------------------
@@ -164,7 +165,14 @@ class Echo:
             )
 
     # ----------------------------------------------------------------------------------------------
-    def items(self, items, width: int = 30, indent_step: int = 1):
+    def items(
+        self,
+        items,
+        width: int = 30,
+        indent_step: int = 1,
+        collapse_paths: bool = True,
+        header: str = "",
+    ):
         """prototype recursive method to echo a nested data structure."""
 
         # ------------------------------------------------------------------------------------------
@@ -205,6 +213,11 @@ class Echo:
         def echo_basic_type(value, key=None):
             if isinstance(value, float):
                 value = f"{round(value, 8):22.16f}"
+            elif isinstance(value, str) and ":/" in value:
+                full_path = Path(value)
+                parts = full_path.parts
+                if len(parts) >= 4:
+                    value = f"{parts[0].replace("\\", "/")} ... {parts[-2]}/{parts[-1]}"
             elif not isinstance(value, (str, int, bool, Vector, Quaternion, type(None))):
                 value = f"{type(value)}: {str(value)}"
 
@@ -214,6 +227,14 @@ class Echo:
                 self.message(value)
 
         # ------------------------------------------------------------------------------------------
+        # echo an optional header
+        if header:
+            self.message()
+            self.message(header)
+            self.message(
+                "-------------------------------------------------------------------------------"
+            )
+
         # class: do not include dunder methods, class methods or static methods
         if hasattr(items, "__dict__"):
             # NOTE: dictionary comprehension with keys and values

@@ -10,12 +10,12 @@ from bpy.types import Context
 from .core.core import Configuration as config
 from .core.core import MissingImportFileName
 from .core.logging import Echo, SectionHeader
-from .engine.common import (
-    dump_json_file,
-    dump_yaml_file,
-    timestamp_log_file,
-)
 
+# from .engine.common import (
+#     dump_json_file,
+#     dump_yaml_file,
+#     timestamp_log_file,
+# )
 # from .engine.processor import walk_import_dict
 from .engine.animation_builder import build_animation
 from .engine.blender import link_armatures
@@ -202,12 +202,14 @@ def walk_import_nodes(context: Context, source_repr: str):
 
     walk_import_dict(context, import_driver)
 
-    if config.user_settings["options"]["dump_configuration"]:
-        json_file_name = timestamp_log_file(config.user_drivers / "uilist.json")
-        yaml_file_name = timestamp_log_file(config.user_drivers / "uilist.yaml")
-        dump_json_file(json_file_name, import_driver)
-        dump_yaml_file(yaml_file_name, import_driver)
+    # if config.user_settings["options"]["dump_configuration"]:
+    #     json_file_name = timestamp_log_file(config.user_drivers / "uilist.json")
+    #     yaml_file_name = timestamp_log_file(config.user_drivers / "uilist.yaml")
+    #     dump_json_file(json_file_name, import_driver)
+    #     dump_yaml_file(yaml_file_name, import_driver)
 
+    # dump_json_file(json_file_name, import_driver)
+    # dump_yaml_file(yaml_file_name, import_driver)
 
 # --------------------------------------------------------------------------------------------------
 def walk_import_dict(context, import_dict: dict):
@@ -232,7 +234,8 @@ def walk_import_dict(context, import_dict: dict):
         # try to link models if linking is enabled and the parent link is not no_link
         if not config.user_settings["model_node"]["hide_model_linking"]:
             if model["parent_link"] != "no_link":
-                if model["parent_model"] != "no_parent":
+                # if model["parent_model"] != "no_parent":
+                if model["parent_model"]:
                     parent_name = f"{config.prefixes['armature_object']}{model['parent_name']}"
 
                     link = config.armature_links[model["parent_link"]]

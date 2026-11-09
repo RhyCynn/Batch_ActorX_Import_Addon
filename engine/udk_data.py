@@ -14,7 +14,8 @@ from itertools import islice
 import bpy  # type: ignore  # NOQA
 from mathutils import Quaternion, Vector
 
-from ..core.logging import Echo, debug_dump
+from ..core.logging import Echo
+from ..core.core import Configuration as config
 
 echo = Echo()
 
@@ -426,19 +427,19 @@ class ModelData:
 
                 self.load_data(chunk_id=chunk_id, record_count=record_count, data_file=data_file)
 
-        if points := debug_dump["points"] > 0:
+        if points := config.debug_flags["psk_data"]["points"] > 0:
             self.dump_data("self.points", self.points, points)
-        if wedges := debug_dump["wedges"] > 0:
+        if wedges := config.debug_flags["psk_data"]["wedges"] > 0:
             self.dump_data("self.wedges", self.wedges, wedges)
-        if faces := debug_dump["faces"] > 0:
+        if faces := config.debug_flags["psk_data"]["faces"] > 0:
             self.dump_data("self.faces", self.faces, faces)
-        if materials := debug_dump["materials"] > 0:
+        if materials := config.debug_flags["psk_data"]["materials"] > 0:
             self.dump_data("self.materials", self.materials, materials)
-        if bones := debug_dump["bones"] > 0:
+        if bones := config.debug_flags["psk_data"]["bones"] > 0:
             self.dump_data("self.bones", self.bones, bones)
-        if weights := debug_dump["weights"] > 0:
+        if weights := config.debug_flags["psk_data"]["weights"] > 0:
             self.dump_data("self.weights", self.weights, weights)
-        if extrauvs := debug_dump["extrauvs"] > 0:
+        if extrauvs := config.debug_flags["psk_data"]["extrauvs"] > 0:
             self.dump_data("self.extrauvs", self.extrauvs, extrauvs)
 
 

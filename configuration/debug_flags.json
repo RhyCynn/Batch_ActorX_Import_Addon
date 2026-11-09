@@ -1,0 +1,17 @@
+{
+    "psk_data": {
+        "points": 0,
+        "wedges": 0,
+        "faces": 0,
+        "materials": 0,
+        "bones": 0,
+        "weights": 0,
+        "extrauvs": 0
+    },
+    "node_uuids": {
+        "node_import": true,
+        "node_model": true,
+        "node_mesh": true,
+        "node_animation": true
+    }
+}

@@ -10,13 +10,14 @@ from bpy.props import (
     CollectionProperty,
     EnumProperty,
     IntProperty,
+    FloatProperty,
     PointerProperty,
     StringProperty,
 )
 from bpy.types import PropertyGroup
 
 from .core.core import Configuration as config
-from .core.core import get_actorx_models, update_parent_name
+# from .core.core import get_actorx_models, update_parent_name
 
 
 # --------------------------------------------------------------------------------------------------
@@ -35,6 +36,22 @@ class AxUITabs(PropertyGroup):
             ("id_Animation", "Animation", "Animation List"),
         ],
     )
+
+
+# --------------------------------------------------------------------------------------------------
+class AxNodeBase(PropertyGroup):
+    """these are properties common to most of the other groups."""
+
+    # node_location: StringProperty(name="node_location", default="")
+    node_location_x: FloatProperty(name="node_location_x", default=0)
+    node_location_y: FloatProperty(name="node_location_y", default=0)
+    node_height: IntProperty(name="node_height", default=0)
+    node_width: IntProperty(name="node_width", default=0)
+    node_color_r: FloatProperty(name="node_color_r", default=0)
+    node_color_g: FloatProperty(name="node_color_g", default=0)
+    node_color_b: FloatProperty(name="node_color_b", default=0)
+    node_uuid: StringProperty(name="node_uuid", default="")
+    parent_node_uuid: StringProperty(name="parent_node_uuid", default="")
 
 
 # --------------------------------------------------------------------------------------------------
@@ -136,7 +153,7 @@ class AxModelMeshAndAnimationBase(PropertyGroup):
 
 
 # --------------------------------------------------------------------------------------------------
-class AxAnimation(AxFileBase, AxModelMeshAndAnimationBase, PropertyGroup):
+class AxAnimation(AxNodeBase, AxFileBase, AxModelMeshAndAnimationBase, PropertyGroup):
     """these are the animation options."""
 
     import_what: StringProperty(default="actorx_animation")
@@ -164,7 +181,9 @@ class AxAnimation(AxFileBase, AxModelMeshAndAnimationBase, PropertyGroup):
 
 
 # --------------------------------------------------------------------------------------------------
-class AxMesh(AxFileBase, AxModelAndMeshBase, AxModelMeshAndAnimationBase, PropertyGroup):
+class AxMesh(
+    AxNodeBase, AxFileBase, AxModelAndMeshBase, AxModelMeshAndAnimationBase, PropertyGroup
+):
     """these are the mesh options."""
 
     import_what: StringProperty(default="actorx_mesh")
@@ -175,7 +194,9 @@ class AxMesh(AxFileBase, AxModelAndMeshBase, AxModelMeshAndAnimationBase, Proper
 
 
 # --------------------------------------------------------------------------------------------------
-class AxModel(AxFileBase, AxModelAndMeshBase, AxModelMeshAndAnimationBase, PropertyGroup):
+class AxModel(
+    AxNodeBase, AxFileBase, AxModelAndMeshBase, AxModelMeshAndAnimationBase, PropertyGroup
+):
     """these are the model options."""
 
     import_what: StringProperty(default="actorx_model")
@@ -186,12 +207,13 @@ class AxModel(AxFileBase, AxModelAndMeshBase, AxModelMeshAndAnimationBase, Prope
     hide_advanced_options: BoolProperty(name="Hide Advanced Options", default=True)
 
     parent_name: StringProperty(default="")
-    parent_model: EnumProperty(
-        name="Parent Model",
-        description="Sets this Models Parent to the Selected Model",
-        items=get_actorx_models,
-        update=update_parent_name,
-    )
+    parent_model: StringProperty(default="")
+    # parent_model: EnumProperty(
+    #     name="Parent Model",
+    #     description="Sets this Models Parent to the Selected Model",
+    #     items=get_actorx_models,
+    #     update=update_parent_name,
+    # )
     parent_link: EnumProperty(
         name="Parent Link",
         description="The Type of Link to Create Between This Armature and it's Parent",
@@ -232,7 +254,7 @@ class AxModel(AxFileBase, AxModelAndMeshBase, AxModelMeshAndAnimationBase, Prope
 
 
 # --------------------------------------------------------------------------------------------------
-class AxImport(PropertyGroup):
+class AxImport(AxNodeBase, PropertyGroup):
     """this is the root import group."""
 
     import_what: StringProperty(default="Batch", options={"HIDDEN"})
@@ -256,6 +278,7 @@ class AxImport(PropertyGroup):
 # --------------------------------------------------------------------------------------------------
 classes = [
     AxUITabs,
+    AxNodeBase,
     AxFileBase,
     AxUEViewerMat,
     AxTexturePath,

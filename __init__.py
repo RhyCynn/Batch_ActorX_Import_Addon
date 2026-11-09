@@ -18,14 +18,14 @@ if "bpy" in locals():
 
 else:
     from . import (
-        properties,
-        operators,
-        node_tree,
-        node_sockets,
-        node_import,
-        node_model,
-        node_mesh,
         node_animation,
+        node_import,
+        node_mesh,
+        node_model,
+        node_sockets,
+        node_tree,
+        operators,
+        properties,
     )
 
 from .core import core

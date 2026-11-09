@@ -16,8 +16,8 @@ if TYPE_CHECKING:
 from dataclasses import dataclass
 
 import bpy
-from mathutils import Matrix
 from bpy_extras import anim_utils
+from mathutils import Matrix
 
 from ..core.core import Configuration as config
 from ..core.logging import Echo, SectionHeader

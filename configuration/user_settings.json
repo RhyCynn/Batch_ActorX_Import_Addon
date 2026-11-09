@@ -23,15 +23,15 @@
         "hide_texture_maps": true,
         "hide_advanced_options": true,
         "use_property_split": true,
-        "node_color": "#5728a0"
+        "node_color": "#705728"
     },
     "animation_node": {
         "default_width": 300,
         "hide_advanced_options": true,
         "use_property_split": true,
-        "node_color": "#5728d0"
+        "node_color": "#287057"
     },
     "options": {
-        "dump_configuration": false
+        "dump_configuration": true
     }
 }

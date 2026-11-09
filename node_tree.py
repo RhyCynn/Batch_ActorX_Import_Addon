@@ -15,6 +15,10 @@ from nodeitems_utils import (
     unregister_node_categories,
 )
 
+from .core.logging import Echo
+
+echo = Echo()
+
 
 # --------------------------------------------------------------------------------------------------
 class ActorXImportNodeTree(NodeTree):
@@ -30,6 +34,15 @@ class ActorXImportNodeTree(NodeTree):
         if len(self.inserted_links) > 0:
             link = self.inserted_links[0]
 
+            from_node = link.from_node
+            to_node = link.to_node
+
+            # echo.message()
+            # echo.value("from_node.name", from_node.name)
+            # echo.value("    from_node.node_uuid", from_node["node_uuid"])
+            # echo.value("to_node.name", to_node.name)
+            # echo.value("    to_node.node_uuid", to_node["node_uuid"])
+
             from_socket = link.from_socket.identifier.rsplit("_")
             to_socket = link.to_socket.identifier.rsplit("_")
             from_socket = f"{from_socket[0]}_{from_socket[1]}"
@@ -37,6 +50,22 @@ class ActorXImportNodeTree(NodeTree):
 
             if from_socket != to_socket:
                 self.links.remove(link)
+
+            else:
+                # from_node["parent_node_uuid"] = to_node["node_uuid"]
+
+                match from_node.bl_idname:
+                    case "ActorXModelNode":
+                        from_node.ax_model_props.parent_node_uuid = to_node.ax_model_props.node_uuid
+                        # from_node.ax_model_props.parent_node_uuid = to_node["node_uuid"]
+                    case "ActorXMeshNode":
+                        from_node.ax_mesh_props.parent_node_uuid = to_node.ax_mesh_props.node_uuid
+                        # from_node.ax_mesh_props.parent_node_uuid = to_node["node_uuid"]
+                    case "ActorXAnimationNode":
+                        from_node.ax_animation_props.parent_node_uuid = (
+                            to_node.ax_animation_props.node_uuid
+                        )
+                        # from_node.ax_animation_props.parent_node_uuid = to_node["node_uuid"]
 
         self.inserted_links.clear()
 
