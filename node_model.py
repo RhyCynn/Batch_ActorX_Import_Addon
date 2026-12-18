@@ -39,7 +39,7 @@ class ActorXModelSocketOut(NodeSocket):
 
     # ----------------------------------------------------------------------------------------------
     def draw(self, context: Context, layout: UILayout, node: Node, text: str):
-        draw_ax_model_props(
+        draw_ax_props(
             context=context,
             layout=layout,
             model_node=node,
@@ -62,7 +62,7 @@ class ActorXModelNode(Node):
     # used to tell an operator which node to update
     source_repr: StringProperty(default="", options={"HIDDEN"})
 
-    ax_model_props: PointerProperty(type=AxModel)
+    ax_props: PointerProperty(type=AxModel)
 
     # ----------------------------------------------------------------------------------------------
     def draw_buttons(self, context: Context, layout: UILayout):
@@ -80,17 +80,17 @@ class ActorXModelNode(Node):
 
         self.source_repr = repr(self).split(".", maxsplit=1)[1]
 
-        set_defaults(self.ax_model_props, "AxModel")
-        set_defaults(self.ax_model_props.ueviewer_mat, "AxUEViewerMat")
-        set_defaults(self.ax_model_props.texture_path, "AxTexturePath")
-        set_defaults(self.ax_model_props.diffuse_map, "AxDiffuseMap")
-        set_defaults(self.ax_model_props.specular_map, "AxSpecularMap")
-        set_defaults(self.ax_model_props.normal_map, "AxNormalMap")
+        set_defaults(self.ax_props, "AxModel")
+        set_defaults(self.ax_props.ueviewer_mat, "AxUEViewerMat")
+        set_defaults(self.ax_props.texture_path, "AxTexturePath")
+        set_defaults(self.ax_props.diffuse_map, "AxDiffuseMap")
+        set_defaults(self.ax_props.specular_map, "AxSpecularMap")
+        set_defaults(self.ax_props.normal_map, "AxNormalMap")
 
-        self.ax_model_props["node_uuid"] = str(uuid4())
-        # self["node_uuid"] = self.ax_model_props["node_uuid"]
-        self.ax_model_props["parent_node_uuid"] = ""
-        # self["parent_node_uuid"] = self.ax_model_props["parent_node_uuid"]
+        self.ax_props["node_uuid"] = str(uuid4())
+        # self["node_uuid"] = self.ax_props["node_uuid"]
+        self.ax_props["parent_node_uuid"] = ""
+        # self["parent_node_uuid"] = self.ax_props["parent_node_uuid"]
 
         socket_out = self.outputs.new(type="ActorXModelSocketOut", name="model_socket")
         socket_out.display_shape = "CIRCLE"
@@ -109,10 +109,10 @@ class ActorXModelNode(Node):
 
     # ----------------------------------------------------------------------------------------------
     def copy(self, node):
-        self.ax_model_props["node_uuid"] = str(uuid4())
-        # self["node_uuid"] = self.ax_model_props["node_uuid"]
-        self.ax_model_props["parent_node_uuid"] = ""
-        # self["parent_node_uuid"] = self.ax_model_props["parent_node_uuid"]
+        self.ax_props["node_uuid"] = str(uuid4())
+        # self["node_uuid"] = self.ax_props["node_uuid"]
+        self.ax_props["parent_node_uuid"] = ""
+        # self["parent_node_uuid"] = self.ax_props["parent_node_uuid"]
 
     # ----------------------------------------------------------------------------------------------
     def insert_link(self, link: NodeLink):
@@ -123,7 +123,7 @@ class ActorXModelNode(Node):
 
 
 # --------------------------------------------------------------------------------------------------
-def draw_ax_model_props(
+def draw_ax_props(
     context: Context, layout: UILayout, model_node: AxModel, source_node: str
 ) -> None:
     """draws the controls on the node with values from the property driver."""
@@ -164,93 +164,93 @@ def draw_ax_model_props(
 
     add_file_select_row(
         layout=col,
-        model_node_prop=model_node.ax_model_props,
+        model_node_prop=model_node.ax_props,
         textbox="display_name",
         label="Model",
         source_node=source_node,
-        target_prop="ax_model_props",
+        target_prop="ax_props",
     )
 
     add_file_select_row(
         layout=col,
-        model_node_prop=model_node.ax_model_props.ueviewer_mat,
+        model_node_prop=model_node.ax_props.ueviewer_mat,
         textbox="display_name",
         label="Material",
         source_node=source_node,
-        target_prop="ax_model_props.ueviewer_mat",
+        target_prop="ax_props.ueviewer_mat",
     )
 
     add_file_select_row(
         layout=col,
-        model_node_prop=model_node.ax_model_props.texture_path,
+        model_node_prop=model_node.ax_props.texture_path,
         textbox="display_name",
         label="Texture Path",
         source_node=source_node,
-        target_prop="ax_model_props.texture_path",
+        target_prop="ax_props.texture_path",
         add_folder=True,
     )
 
-    col.prop(model_node.ax_model_props, "remove_doubles")
-    col.prop(model_node.ax_model_props, "smooth_shading")
-    col.prop(model_node.ax_model_props, "invert_green_channel")
-    col.prop(model_node.ax_model_props, "conjugate_root")
-    col.prop(model_node.ax_model_props, "detect_reversed_bones")
-    col.prop(model_node.ax_model_props, "show_bones_as_joints")
-    col.prop(model_node.ax_model_props, "hide_armature")
+    col.prop(model_node.ax_props, "remove_doubles")
+    col.prop(model_node.ax_props, "smooth_shading")
+    col.prop(model_node.ax_props, "invert_green_channel")
+    col.prop(model_node.ax_props, "conjugate_root")
+    col.prop(model_node.ax_props, "detect_reversed_bones")
+    col.prop(model_node.ax_props, "show_bones_as_joints")
+    col.prop(model_node.ax_props, "hide_armature")
 
     if not config.user_settings["model_node"]["hide_model_linking"]:
-        col.prop(model_node.ax_model_props, "parent_link")
+        col.prop(model_node.ax_props, "parent_link")
 
     col.use_property_split = False
-    col.prop(model_node.ax_model_props, "hide_texture_maps")
+    col.prop(model_node.ax_props, "hide_texture_maps")
 
     # if not config.user_settings["model_node"]["hide_texture_maps"]:
-    if not model_node.ax_model_props.hide_texture_maps:
+    if not model_node.ax_props.hide_texture_maps:
         col.use_property_split = config.user_settings["model_node"]["use_property_split"]
 
         add_file_select_row(
             layout=col,
-            model_node_prop=model_node.ax_model_props.diffuse_map,
+            model_node_prop=model_node.ax_props.diffuse_map,
             textbox="display_name",
             label="Diffuse",
             source_node=source_node,
-            target_prop="ax_model_props.diffuse_map",
+            target_prop="ax_props.diffuse_map",
         )
 
         add_file_select_row(
             layout=col,
-            model_node_prop=model_node.ax_model_props.specular_map,
+            model_node_prop=model_node.ax_props.specular_map,
             textbox="display_name",
             label="Specular",
             source_node=source_node,
-            target_prop="ax_model_props.specular_map",
+            target_prop="ax_props.specular_map",
         )
 
         add_file_select_row(
             layout=col,
-            model_node_prop=model_node.ax_model_props.normal_map,
+            model_node_prop=model_node.ax_props.normal_map,
             textbox="display_name",
             label="Normal",
             source_node=source_node,
-            target_prop="ax_model_props.normal_map",
+            target_prop="ax_props.normal_map",
         )
 
     col.use_property_split = False
-    col.prop(model_node.ax_model_props, "hide_advanced_options")
+    col.prop(model_node.ax_props, "hide_advanced_options")
 
     # if not config.user_settings["model_node"]["hide_advanced_options"]:
-    if not model_node.ax_model_props.hide_advanced_options:
+    if not model_node.ax_props.hide_advanced_options:
         col.use_property_split = config.user_settings["model_node"]["use_property_split"]
 
-        col.prop(model_node.ax_model_props, "builder")
-        col.prop(model_node.ax_model_props, "conjugate_non_root")
-        col.prop(model_node.ax_model_props, "from_axis_forward")
-        col.prop(model_node.ax_model_props, "from_axis_up")
+        col.prop(model_node.ax_props, "builder")
+        col.prop(model_node.ax_props, "conjugate_non_root")
+        col.prop(model_node.ax_props, "from_axis_forward")
+        col.prop(model_node.ax_props, "from_axis_up")
 
-    if config.debug_flags["node_uuids"]["node_model"]:
+    if not config.user_settings["options"]["hide_node_uuids"]:
         col.use_property_split = False
-        col.prop(model_node.ax_model_props, "node_uuid")
-        col.prop(model_node.ax_model_props, "parent_node_uuid")
+        col.prop(model_node.ax_props, "node_uuid")
+        col.prop(model_node.ax_props, "parent_node_uuid")
 
 
 # --------------------------------------------------------------------------------------------------

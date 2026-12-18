@@ -21,21 +21,21 @@ from .core.core import Configuration as config
 
 
 # --------------------------------------------------------------------------------------------------
-class AxUITabs(PropertyGroup):
-    """this is the main panel tabs."""
+# class AxUITabs(PropertyGroup):
+#     """this is the main panel tabs."""
 
-    # items format: ID, Name (Shown in panel), Description (Shown on hover)
+#     # items format: ID, Name (Shown in panel), Description (Shown on hover)
 
-    ui_tabs: EnumProperty(
-        name="Tabs",
-        description="UI Tabs",
-        items=[
-            ("id_Import", "Import", "Asset List"),
-            ("id_Model", "Model", "Model List"),
-            ("id_Mesh", "Mesh", "Mesh List"),
-            ("id_Animation", "Animation", "Animation List"),
-        ],
-    )
+#     ui_tabs: EnumProperty(
+#         name="Tabs",
+#         description="UI Tabs",
+#         items=[
+#             ("id_Import", "Import", "Asset List"),
+#             ("id_Model", "Model", "Model List"),
+#             ("id_Mesh", "Mesh", "Mesh List"),
+#             ("id_Animation", "Animation", "Animation List"),
+#         ],
+#     )
 
 
 # --------------------------------------------------------------------------------------------------
@@ -260,6 +260,7 @@ class AxImport(AxNodeBase, PropertyGroup):
     import_what: StringProperty(default="Batch", options={"HIDDEN"})
     # asset_folder_index: IntProperty(default=-1)
     # asset_folder_list: CollectionProperty(type=AxAsset)
+    source_repr: StringProperty(default="", options={"HIDDEN"})
     model_index: IntProperty(default=-1)
     model_list: CollectionProperty(type=AxModel)
     mesh_index: IntProperty(default=-1)
@@ -277,7 +278,7 @@ class AxImport(AxNodeBase, PropertyGroup):
 
 # --------------------------------------------------------------------------------------------------
 classes = [
-    AxUITabs,
+    # AxUITabs,
     AxNodeBase,
     AxFileBase,
     AxUEViewerMat,
@@ -299,13 +300,13 @@ classes = [
 def register():
     for cls in classes:
         bpy.utils.register_class(cls)
-    bpy.types.Scene.ui_tabs = PointerProperty(type=AxUITabs)
+    # bpy.types.Scene.ui_tabs = PointerProperty(type=AxUITabs)
     bpy.types.Scene.node_ax_import = PointerProperty(type=AxImport)
 
 
 # --------------------------------------------------------------------------------------------------
 def unregister():
     del bpy.types.Scene.node_ax_import
-    del bpy.types.Scene.ui_tabs
+    # del bpy.types.Scene.ui_tabs
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)

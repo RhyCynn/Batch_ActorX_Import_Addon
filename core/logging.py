@@ -113,6 +113,7 @@ class Echo:
         width: int = 0,
         indent_step: int = -1,
         use_indent: bool = True,
+        leading_line: bool = False,
         trailing_line: bool = False,
         align_padding: bool = False,
     ):
@@ -129,6 +130,9 @@ class Echo:
             width = 0 if width < 0 else width
             indent_string = SectionHeader.get_indent(indent_step=indent_step + indent_step)
             value = f"{indent_string}{value}"
+
+        if leading_line:
+            self.message()
 
         self.message(
             f"{message:{padding_character}<{width}}: {value}",

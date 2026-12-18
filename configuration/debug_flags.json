@@ -8,10 +8,7 @@
         "weights": 0,
         "extrauvs": 0
     },
-    "node_uuids": {
-        "node_import": true,
-        "node_model": true,
-        "node_mesh": true,
-        "node_animation": true
-    }
+    "show_uuids_on_nodes": true,
+    "echo_driver_items_on_dump": true,
+    "echo_node_connections": true
 }

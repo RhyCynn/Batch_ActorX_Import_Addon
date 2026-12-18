@@ -16,8 +16,30 @@ from nodeitems_utils import (
 )
 
 from .core.logging import Echo
+from .operators import ACTORXNODE_OT_LoadNodes
 
 echo = Echo()
+
+
+# --------------------------------------------------------------------------------------------------
+class ACTORXTREE_PT_Panel(bpy.types.Panel):
+    bl_label = "ActorX"
+    bl_idname = "ACTORXTREE_PT_Panel"
+    bl_space_type = "NODE_EDITOR"
+    bl_region_type = "UI"
+    bl_category = "ActorX Import"
+
+    @classmethod
+    def poll(cls, context):
+        if context.space_data is None:
+            return False
+        return context.space_data.tree_type == "ActorXImportNodeTree"
+
+    def draw(self, context):
+        layout = self.layout
+        col = layout.column(align=True)
+        col.label(text="ActorX Import")
+        col.operator(ACTORXNODE_OT_LoadNodes.bl_idname)
 
 
 # --------------------------------------------------------------------------------------------------
@@ -56,16 +78,14 @@ class ActorXImportNodeTree(NodeTree):
 
                 match from_node.bl_idname:
                     case "ActorXModelNode":
-                        from_node.ax_model_props.parent_node_uuid = to_node.ax_model_props.node_uuid
-                        # from_node.ax_model_props.parent_node_uuid = to_node["node_uuid"]
+                        from_node.ax_props.parent_node_uuid = to_node.ax_props.node_uuid
+                        # from_node.ax_props.parent_node_uuid = to_node["node_uuid"]
                     case "ActorXMeshNode":
-                        from_node.ax_mesh_props.parent_node_uuid = to_node.ax_mesh_props.node_uuid
-                        # from_node.ax_mesh_props.parent_node_uuid = to_node["node_uuid"]
+                        from_node.ax_props.parent_node_uuid = to_node.ax_props.node_uuid
+                        # from_node.ax_props.parent_node_uuid = to_node["node_uuid"]
                     case "ActorXAnimationNode":
-                        from_node.ax_animation_props.parent_node_uuid = (
-                            to_node.ax_animation_props.node_uuid
-                        )
-                        # from_node.ax_animation_props.parent_node_uuid = to_node["node_uuid"]
+                        from_node.ax_props.parent_node_uuid = to_node.ax_props.node_uuid
+                        # from_node.ax_props.parent_node_uuid = to_node["node_uuid"]
 
         self.inserted_links.clear()
 
@@ -94,16 +114,16 @@ node_categories = [
                 "ActorXModelNode",
                 label="ActorX Model: Link Head",
                 settings={
-                    "ax_model_props.parent_link": repr("head_to_body"),
-                    "ax_model_props.conjugate_root": repr(False),
+                    "ax_props.parent_link": repr("head_to_body"),
+                    "ax_props.conjugate_root": repr(False),
                 },
             ),
             NodeItem(
                 "ActorXModelNode",
                 label="ActorX Model: Link Hair",
                 settings={
-                    "ax_model_props.parent_link": repr("hair_to_head"),
-                    "ax_model_props.conjugate_root": repr(False),
+                    "ax_props.parent_link": repr("hair_to_head"),
+                    "ax_props.conjugate_root": repr(False),
                 },
             ),
             NodeItem("ActorXMeshNode"),
@@ -114,7 +134,7 @@ node_categories = [
 
 
 # --------------------------------------------------------------------------------------------------
-classes = [ActorXImportNodeTree]
+classes = [ActorXImportNodeTree, ACTORXTREE_PT_Panel]
 
 
 # --------------------------------------------------------------------------------------------------

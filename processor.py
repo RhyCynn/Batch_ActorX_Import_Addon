@@ -38,16 +38,16 @@ def walk_import_nodes(context: Context, source_repr: str):
         """process an animation node. chained nodes are processed recursively."""
 
         animation_node = animation_socket.links[0].from_node
-        ax_animation_props = animation_node.ax_animation_props
+        ax_props = animation_node.ax_props
 
-        if not ax_animation_props["file_path"]:
+        if not ax_props["file_path"]:
             echo.message("No filename was set for the animation node", leading_line=True)
             echo.message("Aborting Import", leading_line=True)
             raise MissingImportFileName
 
         animation_item = {
-            key: getattr(ax_animation_props, key)
-            for key in ax_animation_props.keys()
+            key: getattr(ax_props, key)
+            for key in ax_props.keys()
             if key
             not in [
                 "bl_rna",
@@ -67,17 +67,17 @@ def walk_import_nodes(context: Context, source_repr: str):
         """process a mesh node. chained nodes are processed recursively."""
 
         mesh_node = mesh_socket.links[0].from_node
-        ax_mesh_props = mesh_node.ax_mesh_props
+        ax_props = mesh_node.ax_props
 
         # if no filename was set then brute force exit the script
-        if not ax_mesh_props["file_path"]:
+        if not ax_props["file_path"]:
             echo.message("No filename was set for the mesh node", leading_line=True)
             echo.message("Aborting Import", leading_line=True)
             raise MissingImportFileName
 
         mesh_item = {
-            key: getattr(ax_mesh_props, key)
-            for key in ax_mesh_props.keys()
+            key: getattr(ax_props, key)
+            for key in ax_props.keys()
             if key
             not in [
                 "bl_rna",
@@ -90,11 +90,11 @@ def walk_import_nodes(context: Context, source_repr: str):
             ]
         }
 
-        mesh_item["ueviewer_mat"] = {k: v for k, v in ax_mesh_props["ueviewer_mat"].items()}
-        mesh_item["texture_path"] = {k: v for k, v in ax_mesh_props["texture_path"].items()}
-        mesh_item["diffuse_map"] = {k: v for k, v in ax_mesh_props["diffuse_map"].items()}
-        mesh_item["specular_map"] = {k: v for k, v in ax_mesh_props["specular_map"].items()}
-        mesh_item["normal_map"] = {k: v for k, v in ax_mesh_props["normal_map"].items()}
+        mesh_item["ueviewer_mat"] = {k: v for k, v in ax_props["ueviewer_mat"].items()}
+        mesh_item["texture_path"] = {k: v for k, v in ax_props["texture_path"].items()}
+        mesh_item["diffuse_map"] = {k: v for k, v in ax_props["diffuse_map"].items()}
+        mesh_item["specular_map"] = {k: v for k, v in ax_props["specular_map"].items()}
+        mesh_item["normal_map"] = {k: v for k, v in ax_props["normal_map"].items()}
 
         if model_item:
             model_item["mesh_list"].append(mesh_item)
@@ -109,17 +109,17 @@ def walk_import_nodes(context: Context, source_repr: str):
         """process a model node. chained nodes are processed recursively."""
 
         model_node = model_socket.links[0].from_node
-        ax_model_props = model_node.ax_model_props
+        ax_props = model_node.ax_props
 
         # if no filename was set then brute force exit the script
-        if not ax_model_props["file_path"]:
+        if not ax_props["file_path"]:
             echo.message("No filename was set for the model node", leading_line=True)
             echo.message("Aborting Import", leading_line=True)
             raise MissingImportFileName
 
         model_item = {
-            key: getattr(ax_model_props, key)
-            for key in ax_model_props.keys()
+            key: getattr(ax_props, key)
+            for key in ax_props.keys()
             if key
             not in [
                 "bl_rna",
@@ -133,14 +133,14 @@ def walk_import_nodes(context: Context, source_repr: str):
         }
 
         if parent:
-            model_item["parent_name"] = parent.ax_model_props.display_name
-            model_item["parent_model"] = parent.ax_model_props.display_name
+            model_item["parent_name"] = parent.ax_props.display_name
+            model_item["parent_model"] = parent.ax_props.display_name
 
-        model_item["ueviewer_mat"] = {k: v for k, v in ax_model_props["ueviewer_mat"].items()}
-        model_item["texture_path"] = {k: v for k, v in ax_model_props["texture_path"].items()}
-        model_item["diffuse_map"] = {k: v for k, v in ax_model_props["diffuse_map"].items()}
-        model_item["specular_map"] = {k: v for k, v in ax_model_props["specular_map"].items()}
-        model_item["normal_map"] = {k: v for k, v in ax_model_props["normal_map"].items()}
+        model_item["ueviewer_mat"] = {k: v for k, v in ax_props["ueviewer_mat"].items()}
+        model_item["texture_path"] = {k: v for k, v in ax_props["texture_path"].items()}
+        model_item["diffuse_map"] = {k: v for k, v in ax_props["diffuse_map"].items()}
+        model_item["specular_map"] = {k: v for k, v in ax_props["specular_map"].items()}
+        model_item["normal_map"] = {k: v for k, v in ax_props["normal_map"].items()}
 
         import_drivers["model_list"].append(model_item)
 

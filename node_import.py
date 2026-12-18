@@ -10,7 +10,7 @@ from uuid import uuid4
 
 import bpy
 from bpy.props import PointerProperty, StringProperty
-from bpy.types import Context, Node, NodeLink, UILayout, NodeSocket
+from bpy.types import Context, Node, NodeLink, UILayout
 
 from .core.core import Configuration as config
 from .core.core import hex_to_rgba, set_defaults
@@ -24,28 +24,28 @@ from .properties import AxImport
 
 
 # --------------------------------------------------------------------------------------------------
-class ActorXTestSocketIn(NodeSocket):
-    """output socket to connect an animation node to a model node or another animation node."""
+# class ActorXTestSocketIn(NodeSocket):
+#     """output socket to connect an animation node to a model node or another animation node."""
 
-    bl_idname = "ActorXImportSocketIn"
-    bl_label = "ActorX Import Socket In"
+#     bl_idname = "ActorXImportSocketIn"
+#     bl_label = "ActorX Import Socket In"
 
-    identifier = "animation_socket"
-    link_limit = 1
+#     identifier = "animation_socket"
+#     link_limit = 1
 
-    node_path: StringProperty(default="", options={"HIDDEN"})
+#     node_path: StringProperty(default="", options={"HIDDEN"})
 
-    # ----------------------------------------------------------------------------------------------
-    def draw(self, context: Context, layout: UILayout, node: Node, text: str):
-        draw_test_props(
-            context=context,
-            layout=layout,
-            import_node=node,
-            source_node=repr(self).split(".", maxsplit=1)[1].rsplit(".", maxsplit=1)[0],
-        )
+#     # ----------------------------------------------------------------------------------------------
+#     def draw(self, context: Context, layout: UILayout, node: Node, text: str):
+#         draw_test_props(
+#             context=context,
+#             layout=layout,
+#             import_node=node,
+#             source_node=repr(self).split(".", maxsplit=1)[1].rsplit(".", maxsplit=1)[0],
+#         )
 
-    def draw_color(self, context: Context, node: Node) -> dict:
-        return hex_to_rgba(config.user_settings["socket_colors"]["animation_socket"])
+#     def draw_color(self, context: Context, node: Node) -> dict:
+#         return hex_to_rgba(config.user_settings["socket_colors"]["animation_socket"])
 
 
 # --------------------------------------------------------------------------------------------------
@@ -59,18 +59,18 @@ class ActorXImportNode(Node):
     # used to tell an operator which node to update
     source_repr: StringProperty(default="", options={"HIDDEN"})
 
-    ax_import_props: PointerProperty(type=AxImport)
+    ax_props: PointerProperty(type=AxImport)
 
     # ----------------------------------------------------------------------------------------------
     def init(self, context: Context):
         self.source_repr = repr(self).split(".", maxsplit=1)[1]
 
-        set_defaults(self.ax_import_props, "AxImport")
+        set_defaults(self.ax_props, "AxImport")
 
-        self.ax_import_props["node_uuid"] = str(uuid4())
-        # self["node_uuid"] = self.ax_import_props["node_uuid"]
-        self.ax_import_props["parent_node_uuid"] = ""
-        # self["parent_node_uuid"] = self.ax_import_props["parent_node_uuid"]
+        self.ax_props["node_uuid"] = str(uuid4())
+        # self["node_uuid"] = self.ax_props["node_uuid"]
+        self.ax_props["parent_node_uuid"] = ""
+        # self["parent_node_uuid"] = self.ax_props["parent_node_uuid"]
 
         model_socket_in = self.inputs.new(type="ActorXModelSocketIn", name="model_socket")
         model_socket_in.display_shape = "CIRCLE"
@@ -114,17 +114,17 @@ class ActorXImportNode(Node):
         action = col.operator(ACTORXNODE_OT_DumpImport.bl_idname, text="Dump Import")
         action.source_repr = self.source_repr
 
-        if config.debug_flags["node_uuids"]["node_import"]:
+        if not config.user_settings["options"]["hide_node_uuids"]:
             col.use_property_split = False
-            col.prop(self.ax_import_props, "node_uuid")
+            col.prop(self.ax_props, "node_uuid")
             # col.prop(node_ax_import, "parent_node_uuid")
 
     # ----------------------------------------------------------------------------------------------
     def copy(self, node):
-        self.ax_import_props["node_uuid"] = str(uuid4())
-        # self["node_uuid"] = self.ax_import_props["node_uuid"]
-        self.ax_animation_props["parent_node_uuid"] = ""
-        # self["parent_node_uuid"] = self.ax_animation_props["parent_node_uuid"]
+        self.ax_props["node_uuid"] = str(uuid4())
+        # self["node_uuid"] = self.ax_props["node_uuid"]
+        self.ax_props["parent_node_uuid"] = ""
+        # self["parent_node_uuid"] = self.ax_props["parent_node_uuid"]
 
     # ----------------------------------------------------------------------------------------------
     def insert_link(self, link: NodeLink):
@@ -134,17 +134,18 @@ class ActorXImportNode(Node):
         node_tree.inserted_links.append(link)
 
 
-def draw_test_props(context: Context, layout: UILayout, import_node: AxImport, source_node: str):
-    # layout.use_property_split = config.user_settings["animation_node"]["use_property_split"]
-    layout.use_property_decorate = False
-    col = layout.column(align=True)
-    col.use_property_split = False
-    col.prop(import_node.ax_import_props, "node_uuid")
-    # col.prop(import_node.ax_import_props, "parent_node_uuid")
+# def draw_test_props(context: Context, layout: UILayout, import_node: AxImport, source_node: str):
+#     # layout.use_property_split = config.user_settings["animation_node"]["use_property_split"]
+#     layout.use_property_decorate = False
+#     col = layout.column(align=True)
+#     col.use_property_split = False
+#     col.prop(import_node.ax_props, "node_uuid")
+#     col.prop(import_node.ax_props, "parent_node_uuid")
 
 
 # --------------------------------------------------------------------------------------------------
-classes = [ActorXImportNode, ActorXTestSocketIn]
+classes = [ActorXImportNode]
+# classes = [ActorXImportNode, ActorXTestSocketIn]
 
 
 # --------------------------------------------------------------------------------------------------

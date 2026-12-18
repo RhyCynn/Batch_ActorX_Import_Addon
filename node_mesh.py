@@ -35,7 +35,7 @@ class ActorXMeshSocketOut(NodeSocket):
 
     # ----------------------------------------------------------------------------------------------
     def draw(self, context: Context, layout: UILayout, node: Node, text: str):
-        draw_ax_mesh_props(
+        draw_ax_props(
             context=context,
             layout=layout,
             mesh_node=node,
@@ -54,23 +54,23 @@ class ActorXMeshNode(Node):
     bl_idname = "ActorXMeshNode"
     bl_label = "ActorX Mesh"
 
-    ax_mesh_props: PointerProperty(type=AxMesh)
+    ax_props: PointerProperty(type=AxMesh)
 
     # ----------------------------------------------------------------------------------------------
     def init(self, context: Context):
         """set_defaults: sets the properties default values from the json driver template."""
 
-        set_defaults(self.ax_mesh_props, "AxMesh")
-        set_defaults(self.ax_mesh_props.ueviewer_mat, "AxUEViewerMat")
-        set_defaults(self.ax_mesh_props.texture_path, "AxTexturePath")
-        set_defaults(self.ax_mesh_props.diffuse_map, "AxDiffuseMap")
-        set_defaults(self.ax_mesh_props.specular_map, "AxSpecularMap")
-        set_defaults(self.ax_mesh_props.normal_map, "AxNormalMap")
+        set_defaults(self.ax_props, "AxMesh")
+        set_defaults(self.ax_props.ueviewer_mat, "AxUEViewerMat")
+        set_defaults(self.ax_props.texture_path, "AxTexturePath")
+        set_defaults(self.ax_props.diffuse_map, "AxDiffuseMap")
+        set_defaults(self.ax_props.specular_map, "AxSpecularMap")
+        set_defaults(self.ax_props.normal_map, "AxNormalMap")
 
-        self.ax_mesh_props["node_uuid"] = str(uuid4())
-        # self["node_uuid"] = self.ax_mesh_props["node_uuid"]
-        self.ax_mesh_props["parent_node_uuid"] = ""
-        # self["parent_node_uuid"] = self.ax_mesh_props["parent_node_uuid"]
+        self.ax_props["node_uuid"] = str(uuid4())
+        # self["node_uuid"] = self.ax_props["node_uuid"]
+        self.ax_props["parent_node_uuid"] = ""
+        # self["parent_node_uuid"] = self.ax_props["parent_node_uuid"]
 
         socket_out = self.outputs.new(type="ActorXMeshSocketOut", name="mesh_socket")
         socket_out.display_shape = "CIRCLE"
@@ -83,10 +83,10 @@ class ActorXMeshNode(Node):
 
     # ----------------------------------------------------------------------------------------------
     def copy(self, node):
-        self.ax_mesh_props["node_uuid"] = str(uuid4())
-        # self["node_uuid"] = self.ax_mesh_props["node_uuid"]
-        self.ax_mesh_props["parent_node_uuid"] = ""
-        # self["parent_node_uuid"] = self.ax_mesh_props["parent_node_uuid"]
+        self.ax_props["node_uuid"] = str(uuid4())
+        # self["node_uuid"] = self.ax_props["node_uuid"]
+        self.ax_props["parent_node_uuid"] = ""
+        # self["parent_node_uuid"] = self.ax_props["parent_node_uuid"]
 
     # ----------------------------------------------------------------------------------------------
     def insert_link(self, link: NodeLink):
@@ -97,7 +97,7 @@ class ActorXMeshNode(Node):
 
 
 # --------------------------------------------------------------------------------------------------
-def draw_ax_mesh_props(
+def draw_ax_props(
     context: Context, layout: UILayout, mesh_node: AxMesh, source_node: str
 ) -> None:
     """draws the controls on the node with values from the property driver."""
@@ -124,7 +124,10 @@ def draw_ax_mesh_props(
             )
         else:
             op = row.operator(
-                ACTORXNODE_OT_AddFolder.bl_idname, text="", emboss=True, icon="FILEBROWSER"
+                ACTORXNODE_OT_AddFolder.bl_idname,
+                text="",
+                emboss=True,
+                icon="FILEBROWSER",
             )
         op.import_what = mesh_node_prop.import_what
         op.filter_glob = mesh_node_prop.filter_glob
@@ -138,83 +141,83 @@ def draw_ax_mesh_props(
 
     add_file_select_row(
         layout=col,
-        mesh_node_prop=mesh_node.ax_mesh_props,
+        mesh_node_prop=mesh_node.ax_props,
         textbox="display_name",
         label="Mesh",
         source_node=source_node,
-        target_prop="ax_mesh_props",
+        target_prop="ax_props",
     )
 
     add_file_select_row(
         layout=col,
-        mesh_node_prop=mesh_node.ax_mesh_props.ueviewer_mat,
+        mesh_node_prop=mesh_node.ax_props.ueviewer_mat,
         textbox="display_name",
         label="Material",
         source_node=source_node,
-        target_prop="ax_mesh_props.ueviewer_mat",
+        target_prop="ax_props.ueviewer_mat",
     )
 
     add_file_select_row(
         layout=col,
-        mesh_node_prop=mesh_node.ax_mesh_props.texture_path,
+        mesh_node_prop=mesh_node.ax_props.texture_path,
         textbox="display_name",
         label="Texture Path",
         source_node=source_node,
-        target_prop="ax_mesh_props.texture_path",
+        target_prop="ax_props.texture_path",
         add_folder=True,
     )
 
-    col.prop(mesh_node.ax_mesh_props, "remove_doubles")
-    col.prop(mesh_node.ax_mesh_props, "smooth_shading")
-    col.prop(mesh_node.ax_mesh_props, "invert_green_channel")
+    col.prop(mesh_node.ax_props, "remove_doubles")
+    col.prop(mesh_node.ax_props, "smooth_shading")
+    col.prop(mesh_node.ax_props, "invert_green_channel")
 
     col.use_property_split = False
-    col.prop(mesh_node.ax_mesh_props, "hide_texture_maps")
+    col.prop(mesh_node.ax_props, "hide_texture_maps")
 
     # if not config.user_settings["mesh_node"]["hide_texture_maps"]:
-    if not mesh_node.ax_mesh_props.hide_texture_maps:
+    if not mesh_node.ax_props.hide_texture_maps:
         col.use_property_split = config.user_settings["mesh_node"]["use_property_split"]
 
         add_file_select_row(
             layout=col,
-            mesh_node_prop=mesh_node.ax_mesh_props.diffuse_map,
+            mesh_node_prop=mesh_node.ax_props.diffuse_map,
             textbox="display_name",
             label="Diffuse",
             source_node=source_node,
-            target_prop="ax_mesh_props.diffuse_map",
+            target_prop="ax_props.diffuse_map",
         )
 
         add_file_select_row(
             layout=col,
-            mesh_node_prop=mesh_node.ax_mesh_props.specular_map,
+            mesh_node_prop=mesh_node.ax_props.specular_map,
             textbox="display_name",
             label="Specular",
             source_node=source_node,
-            target_prop="ax_mesh_props.specular_map",
+            target_prop="ax_props.specular_map",
         )
 
         add_file_select_row(
             layout=col,
-            mesh_node_prop=mesh_node.ax_mesh_props.normal_map,
+            mesh_node_prop=mesh_node.ax_props.normal_map,
             textbox="display_name",
             label="Normal",
             source_node=source_node,
-            target_prop="ax_mesh_props.normal_map",
+            target_prop="ax_props.normal_map",
         )
 
     col.use_property_split = False
-    col.prop(mesh_node.ax_mesh_props, "hide_advanced_options")
+    col.prop(mesh_node.ax_props, "hide_advanced_options")
 
     # if not config.user_settings["mesh_node"]["hide_advanced_options"]:
-    if not mesh_node.ax_mesh_props.hide_advanced_options:
+    if not mesh_node.ax_props.hide_advanced_options:
         col.use_property_split = config.user_settings["mesh_node"]["use_property_split"]
-        col.prop(mesh_node.ax_mesh_props, "from_axis_forward")
-        col.prop(mesh_node.ax_mesh_props, "from_axis_up")
+        col.prop(mesh_node.ax_props, "from_axis_forward")
+        col.prop(mesh_node.ax_props, "from_axis_up")
 
-    if config.debug_flags["node_uuids"]["node_mesh"]:
+    if not config.user_settings["options"]["hide_node_uuids"]:
         col.use_property_split = False
-        col.prop(mesh_node.ax_mesh_props, "node_uuid")
-        col.prop(mesh_node.ax_mesh_props, "parent_node_uuid")
+        col.prop(mesh_node.ax_props, "node_uuid")
+        col.prop(mesh_node.ax_props, "parent_node_uuid")
 
 
 # --------------------------------------------------------------------------------------------------

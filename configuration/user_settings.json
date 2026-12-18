@@ -32,6 +32,8 @@
         "node_color": "#287057"
     },
     "options": {
-        "dump_configuration": true
+        "dump_nodes_to_json": true,
+        "dump_nodes_to_yaml": true,
+        "hide_node_uuids": true
     }
 }

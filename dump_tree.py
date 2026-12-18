@@ -1,14 +1,9 @@
-# --------------------------------------------------------------------------------------------------
-# SPDX-FileCopyrightText: 2026 RhyCynn
-#
-# SPDX-License-Identifier: MIT
-# --------------------------------------------------------------------------------------------------
-
 import bpy
-from bpy.types import Context
+from dataclasses import dataclass
+from bpy.types import Context, Node, NodeSocket
+from magicattr import get
 
 from .core.core import Configuration as config
-from .core.core import MissingImportFileName
 from .core.logging import Echo, SectionHeader
 from .engine.common import (
     dump_json_file,
@@ -16,251 +11,209 @@ from .engine.common import (
     timestamp_log_file,
 )
 
-# from .engine.processor import walk_import_dict
-# from .engine.animation_builder import build_animation
-# from .engine.blender import link_armatures
-# from .engine.material_builder import build_materials
-# from .engine.mesh_builder import build_mesh
-# from .engine.model_builder import build_model
-
 echo = Echo()
 
-"""convert the node properties to an import driver dict."""
+
+@dataclass
+class Indent:
+    model_level: int = 0
+    mesh_level: int = 0
+    animation_level: int = 0
 
 
-# --------------------------------------------------------------------------------------------------
-def load_node_data(source_node, target_properties):
-    """add the node data to the model properties in the import driver"""
+# ----------------------------------------------------------------------------------------
+def get_node_size_loc_color(source_node: Node) -> dict[str, float | int]:
+    """add the location, size and color of the node to the driver properties"""
 
-    target_properties["node_location_x"] = float(source_node.location.x)
-    target_properties["node_location_y"] = float(source_node.location.y)
-    target_properties["node_height"] = int(source_node.height)
-    target_properties["node_width"] = int(source_node.width)
-    target_properties["node_color_r"] = float(source_node.color.r)
-    target_properties["node_color_g"] = float(source_node.color.g)
-    target_properties["node_color_b"] = float(source_node.color.b)
-    # target_properties["node_color"] = (
-    #     f"{float(source_node.color.r)}, {float(source_node.color.g)}, {float(source_node.color.b)}"
-    # )
-    # target_properties["node_uuid"] = source_node["node_uuid"]
-    # target_properties["parent_node_uuid"] = source_node["parent_node_uuid"]
+    node_props = {}
+
+    node_props["node_location_x"] = float(source_node.location.x)
+    node_props["node_location_y"] = float(source_node.location.y)
+    node_props["node_height"] = int(source_node.height)
+    node_props["node_width"] = int(source_node.width)
+    node_props["node_color_r"] = float(source_node.color.r)
+    node_props["node_color_g"] = float(source_node.color.g)
+    node_props["node_color_b"] = float(source_node.color.b)
+
+    return node_props
 
 
-# --------------------------------------------------------------------------------------------------
-@SectionHeader()
-def dump_import_nodes(context: Context, source_repr: str):
-    """traverse the nodes and import the files."""
+# ----------------------------------------------------------------------------------------
+# @SectionHeader()
+def process_animation_node(animation_node: Node, root: bool) -> dict[str, str | int]:
+    leading = True if root else False
 
-    # ----------------------------------------------------------------------------------------------
-    def walk_animation_node(animation_socket, model_data):
-        """process an animation node. chained nodes are processed recursively."""
+    indent = Indent.model_level * "    " + Indent.animation_level * "    "
+    echo.message(f"{indent}: {animation_node.name}", leading_line=leading)
 
-        animation_node = animation_socket.links[0].from_node
-        ax_animation_props = animation_node.ax_animation_props
+    if (
+        animation_socket := animation_node.inputs.get("animation_socket")
+    ) and animation_socket.is_linked:
+        process_animation_node(animation_socket.links[0].from_node, root=False)
 
-        load_node_data(animation_node, animation_node.ax_animation_props)
 
-        if not ax_animation_props["file_path"]:
-            echo.message("No filename was set for the animation node", leading_line=True)
-            echo.message("Aborting Import", leading_line=True)
-            raise MissingImportFileName
+# ----------------------------------------------------------------------------------------
+# @SectionHeader()
+def process_mesh_node(
+    mesh_node: Node, root: bool, mesh_list: list
+) -> dict[str, str | int]:
+    leading = True if root else False
 
-        animation_data = {
-            key: getattr(ax_animation_props, key)
-            for key in ax_animation_props.keys()
-            if key
-            not in [
-                "bl_rna",
-                "rna_type",
-                "name",
-            ]
-        }
-        model_data["animation_list"].append(animation_data)
+    indent = Indent.model_level * "    " + Indent.mesh_level * "    "
+    echo.message(f"{indent}: {mesh_node.name}", leading_line=leading)
 
-        echo.items(animation_data, header="Animation Data")
+    node_props = get_node_size_loc_color(source_node=mesh_node)
 
-        if (
-            animation_socket := animation_node.inputs.get("animation_socket")
-        ) and animation_socket.is_linked:
-            walk_animation_node(animation_socket, model_data)
-
-    # ----------------------------------------------------------------------------------------------
-    def walk_mesh_node(mesh_socket, model_data, import_drivers):
-        """process a mesh node. chained nodes are processed recursively."""
-
-        # ------------------------------------------------------------------------------------------
-        def get_mesh_properties(ax_mesh_props):
-            # if no filename was set then brute force exit the script
-            if not ax_mesh_props["file_path"]:
-                echo.message("No filename was set for the mesh node", leading_line=True)
-                echo.message("Aborting Import", leading_line=True)
-                raise MissingImportFileName
-
-            mesh_data = {
-                key: getattr(ax_mesh_props, key)
-                for key in ax_mesh_props.keys()
-                if key
-                not in [
-                    "bl_rna",
-                    "rna_type",
-                    "name",
-                    "ueviewer_mat",
-                    "diffuse_map",
-                    "specular_map",
-                    "normal_map",
-                ]
-            }
-
-            mesh_data["ueviewer_mat"] = {k: v for k, v in ax_mesh_props["ueviewer_mat"].items()}
-            mesh_data["texture_path"] = {k: v for k, v in ax_mesh_props["texture_path"].items()}
-            mesh_data["diffuse_map"] = {k: v for k, v in ax_mesh_props["diffuse_map"].items()}
-            mesh_data["specular_map"] = {k: v for k, v in ax_mesh_props["specular_map"].items()}
-            mesh_data["normal_map"] = {k: v for k, v in ax_mesh_props["normal_map"].items()}
-
-            if model_data:
-                model_data["mesh_list"].append(mesh_data)
-            else:
-                import_drivers["mesh_list"].append(mesh_data)
-
-            return mesh_data
-
-        # ------------------------------------------------------------------------------------------
-        mesh_node = mesh_socket.links[0].from_node
-        # ax_mesh_props = mesh_node.ax_mesh_props
-
-        load_node_data(mesh_node, mesh_node.ax_mesh_props)
-
-        mesh_data = get_mesh_properties(mesh_node.ax_mesh_props)
-
-        echo.items(mesh_data, header="Mesh Data")
-
-        if (mesh_socket := mesh_node.inputs.get("mesh_socket")) and mesh_socket.is_linked:
-            walk_mesh_node(mesh_socket, model_data, import_drivers)
-
-    # ----------------------------------------------------------------------------------------------
-    def walk_model_node(model_socket, import_drivers, parent=None):
-        """process a model node. chained nodes are processed recursively."""
-
-        # ------------------------------------------------------------------------------------------
-        def get_model_properties(ax_model_props):
-            # if no filename was set then brute force exit the script
-            if not ax_model_props["file_path"]:
-                echo.message("No filename was set for the model node", leading_line=True)
-                echo.message("Aborting Import", leading_line=True)
-                raise MissingImportFileName
-
-            model_data = {
-                key: getattr(ax_model_props, key)
-                for key in ax_model_props.keys()
-                if key
-                not in [
-                    "bl_rna",
-                    "rna_type",
-                    "name",
-                    "ueviewer_mat",
-                    "diffuse_map",
-                    "specular_map",
-                    "normal_map",
-                ]
-            }
-
-            if parent:
-                model_data["parent_name"] = parent.ax_model_props.display_name
-                model_data["parent_model"] = parent.ax_model_props.display_name
-
-            else:
-                model_data["parent_name"] = ""
-                model_data["parent_model"] = ""
-
-            model_data["ueviewer_mat"] = {k: v for k, v in ax_model_props["ueviewer_mat"].items()}
-            model_data["texture_path"] = {k: v for k, v in ax_model_props["texture_path"].items()}
-            model_data["diffuse_map"] = {k: v for k, v in ax_model_props["diffuse_map"].items()}
-            model_data["specular_map"] = {k: v for k, v in ax_model_props["specular_map"].items()}
-            model_data["normal_map"] = {k: v for k, v in ax_model_props["normal_map"].items()}
-
-            import_drivers["model_list"].append(model_data)
-
-            return model_data
-
-        # ------------------------------------------------------------------------------------------
-        model_node = model_socket.links[0].from_node
-        # ax_model_props = model_node.ax_model_props
-
-        load_node_data(model_node, model_node.ax_model_props)
-
-        model_data = get_model_properties(model_node.ax_model_props)
-
-        echo.items(model_data, header="Model Data")
-
-        # process all mesh nodes and their child nodes on the model node
-        model_data["mesh_list"] = []
-
-        if (mesh_socket := model_node.inputs.get("mesh_socket")) and mesh_socket.is_linked:
-            walk_mesh_node(mesh_socket, model_data, None)
-
-        # process all animation nodes and their child nodes on the model node
-        model_data["animation_list"] = []
-
-        animation_sockets = [
-            x for x in model_node.inputs if x.is_linked and x.name == "animation_socket"
+    mesh_props = {
+        key: getattr(mesh_node.ax_props, key)
+        for key in mesh_node.ax_props.keys()
+        if key
+        not in [
+            "ueviewer_mat",
+            "texture_path",
+            "diffuse_map",
+            "specular_map",
+            "normal_map",
         ]
+    } | node_props
 
-        for animation_socket in animation_sockets:
-            walk_animation_node(animation_socket, model_data)
+    material_props = {}
 
-        # process all model nodes and their child nodes on the model node
-        if (
-            child_model_socket := model_node.inputs.get("model_socket")
-        ) and child_model_socket.is_linked:
-            walk_model_node(child_model_socket, import_drivers, parent=model_node)
+    # mesh_list.append(mesh_props)
 
-    # ----------------------------------------------------------------------------------------------
-    def walk_tree(actorx_import_node):
-        """process all linked model and mesh sockets on the import node."""
+    if (mesh_socket := mesh_node.inputs.get("mesh_socket")) and mesh_socket.is_linked:
+        mesh_list.append(
+            process_mesh_node(
+                mesh_socket.links[0].from_node, root=False, mesh_list=mesh_list
+            )
+        )
 
-        # this is the root dict that will contain all of the properties needed to execute the import
-        import_drivers = {}
+    return node_props | mesh_props | material_props
 
-        # process all models nodes and their child nodes on the import node
-        import_drivers["model_list"] = []
-        model_sockets = [
-            x for x in actorx_import_node.inputs if x.is_linked and x.name == "model_socket"
+
+# ----------------------------------------------------------------------------------------
+# @SectionHeader()
+def process_model_node(model_node: Node, root: bool) -> dict[str, str | int]:
+    leading = True if root else False
+
+    indent = Indent.model_level * "    "
+    echo.message(f"{indent}: {model_node.name}", leading_line=leading)
+
+    node_props = get_node_size_loc_color(source_node=model_node)
+
+    model_props = {
+        key: getattr(model_node.ax_props, key)
+        for key in model_node.ax_props.keys()
+        if key
+        not in [
+            "ueviewer_mat",
+            "texture_path",
+            "diffuse_map",
+            "specular_map",
+            "normal_map",
         ]
+    }
 
-        # for model_socket in model_sockets:
-        #     echo.message()
-        #     echo.message("model_socket")
-        #     for attr in dir(model_socket):
-        #         if not attr.startswith('_'):
-        #                 echo.value(attr, getattr(model_socket, attr))
+    material_props = {}
 
-        for model_socket in model_sockets:
-            walk_model_node(model_socket, import_drivers, parent=None)
+    # model_props["mesh_list"] = process_mesh_sockets(model_node)
+    # echo.items(model_props["mesh_list"], header="mesh_list")
 
-        # process all mesh nodes and their child nodes on the import node
-        import_drivers["mesh_list"] = []
-        mesh_sockets = [
-            x for x in actorx_import_node.inputs if x.is_linked and x.name == "mesh_socket"
-        ]
+    # model_props.ax_props["mesh_list"] = []
 
-        for mesh_socket in mesh_sockets:
-            walk_mesh_node(mesh_socket, None, import_drivers)
+    mesh_list = []
 
-        return import_drivers
+    if (mesh_socket := model_node.inputs.get("mesh_socket")) and mesh_socket.is_linked:
+        Indent.mesh_level += 1
+        model_props["mesh_list"] = process_mesh_node(
+            mesh_node=mesh_socket.links[0].from_node,
+            root=True,
+            mesh_list=mesh_list,
+        )
+        Indent.mesh_level -= 1
 
-    # ----------------------------------------------------------------------------------------------
-    from magicattr import get
+    # print()
+    # print("mesh_list")
+    # [print(x) for x in model_node.ax_props["mesh_list"]]
 
-    actorx_import_node = get(bpy, source_repr)
+    # if (
+    #     animation_socket := model_node.inputs.get("animation_socket")
+    # ) and animation_socket.is_linked:
+    #     Indent.animation_level += 1
+    #     process_animation_node(animation_socket.links[0].from_node, root=True)
+    #     Indent.animation_level -= 1
 
-    import_drivers = walk_tree(actorx_import_node)
+    if (model_socket := model_node.inputs.get("model_socket")) and model_socket.is_linked:
+        Indent.model_level += 1
+        model_props["child_model"] = process_model_node(
+            model_socket.links[0].from_node, root=True
+        )
+        Indent.model_level -= 1
 
-    import_driver = {}
-    import_driver["model_list"] = import_drivers["model_list"]
-    import_driver["mesh_list"] = import_drivers["mesh_list"]
+    return node_props | model_props | material_props
 
-    if config.user_settings["options"]["dump_configuration"]:
-        json_file_name = timestamp_log_file(config.user_drivers / "nodes.json")
-        yaml_file_name = timestamp_log_file(config.user_drivers / "nodes.yaml")
-        dump_json_file(json_file_name, import_driver)
-        dump_yaml_file(yaml_file_name, import_driver)
+
+# ----------------------------------------------------------------------------------------
+# @SectionHeader()
+def process_mesh_sockets(source_node: Node) -> dict[str, str | int]:
+    mesh_sockets = [
+        x for x in source_node.inputs if x.is_linked and x.name == "mesh_socket"
+    ]
+
+    mesh_list = []
+
+    for mesh_socket in mesh_sockets:
+        mesh_list.append(
+            process_mesh_node(
+                mesh_node=mesh_socket.links[0].from_node, root=True, mesh_list=mesh_list
+            )
+        )
+
+    return mesh_list
+
+
+# ----------------------------------------------------------------------------------------
+# @SectionHeader()
+def process_model_sockets(source_node: Node) -> dict[str, str | int]:
+    model_sockets = [
+        x for x in source_node.inputs if x.is_linked and x.name == "model_socket"
+    ]
+
+    model_list = []
+
+    for model_socket in model_sockets:
+        model_list.append(
+            process_model_node(
+                model_node=model_socket.links[0].from_node,
+                root=True,
+            )
+        )
+
+    return model_list
+
+
+# ----------------------------------------------------------------------------------------
+# @SectionHeader()
+def get_node_tree_as_dict(context: Context, source_repr: str) -> None:
+    echo.message()
+
+    actorx_driver = {}
+
+    # grab the root node first
+    import_node = get(bpy, source_repr)
+    # actorx_driver["actorx_import"] = process_import_node(import_node)
+
+    # then get the rest of the nodes in the tree
+    actorx_driver["model_list"] = process_model_sockets(import_node)
+    echo.items(actorx_driver["model_list"], header="model_list")
+
+    actorx_driver["mesh_list"] = process_mesh_sockets(import_node)
+    echo.items(actorx_driver["mesh_list"], header="mesh_list")
+
+    # dump the dict to json and / or yaml
+    # if config.user_settings["options"]["dump_nodes_to_json"]:
+    #     json_file_name = timestamp_log_file(config.user_drivers / "nodes.json")
+    #     dump_json_file(json_file_name, actorx_driver)
+    # if config.user_settings["options"]["dump_nodes_to_yaml"]:
+    #     yaml_file_name = timestamp_log_file(config.user_drivers / "nodes.yaml")
+    #     dump_yaml_file(yaml_file_name, actorx_driver)

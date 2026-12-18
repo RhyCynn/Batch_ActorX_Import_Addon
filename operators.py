@@ -17,7 +17,10 @@ from magicattr import get
 from .core.core import MatFileReadError, MissingImportFileName
 
 from .processor import walk_import_nodes
-from .dump_tree import dump_import_nodes
+from .dump_tree import get_node_tree_as_dict
+from .__dump_tree import get_node_tree_as_dict_2
+from ._dump_tree import get_node_tree_as_dict_1
+from .core.test_load_user__driver_2 import process_import_driver
 
 
 # --------------------------------------------------------------------------------------------------
@@ -164,6 +167,27 @@ class ACTORXNODE_OT_AddAnimationInputSocket(Operator):
         return {"FINISHED"}
 
 
+# ----------------------------------------------------------------------------------------------
+class ACTORXNODE_OT_LoadNodes(Operator, ImportHelper):
+    """load a node dump json or yaml file."""
+
+    bl_idname = "actorxnode.load_nodes"
+    bl_label = "Load Nodes"
+    bl_options = {"UNDO", "PRESET"}
+
+    filter_glob: StringProperty(default="*.json;*.yaml", options={"HIDDEN"})
+
+    # ----------------------------------------------------------------------------------------------
+    def invoke(self, context, event):
+        return super().invoke(context, event)
+
+    # ----------------------------------------------------------------------------------------------
+    def execute(self, context):
+        process_import_driver(driver=self.filepath)
+
+        return {"FINISHED"}
+
+
 # --------------------------------------------------------------------------------------------------
 class ACTORXNODE_OT_RunImport(Operator):
     """TODO: dump the uilists / node-tree to json / yaml."""
@@ -223,7 +247,9 @@ class ACTORXNODE_OT_DumpImport(Operator):
         node_ax_import = bpy.context.scene.node_ax_import
 
         try:
-            dump_import_nodes(context, self.source_repr)
+            # get_node_tree_as_dict(context, self.source_repr)
+            # get_node_tree_as_dict_2(context, self.source_repr)
+            get_node_tree_as_dict_1(context, self.source_repr)
             node_ax_import["import_status"] = "Finished"
             return {"FINISHED"}
         except MissingImportFileName:
@@ -253,6 +279,7 @@ classes = [
     ACTORXNODE_OT_AddModelInputSocket,
     ACTORXNODE_OT_AddMeshInputSocket,
     ACTORXNODE_OT_AddAnimationInputSocket,
+    ACTORXNODE_OT_LoadNodes,
 ]
 
 

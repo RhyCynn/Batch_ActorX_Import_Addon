@@ -42,7 +42,7 @@
         "to_axis_forward": "Y",
         "to_axis_up": "Z",
         "use_translation": true,
-        "interpolation": "QUART",
+        "interpolation": "LINEAR",
         "easing": "AUTO",
         "node_location_x": 0,
         "node_location_y": 0,
@@ -123,6 +123,7 @@
     },
     "AxImport":{
         "import_what": "Batch",
+        "source_repr": "",
         "asset_folder_index": -1,
         "model_index": -1,
         "blender_collection": "ActorX Import",

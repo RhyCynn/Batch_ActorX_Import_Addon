@@ -42,7 +42,7 @@ if ml := driver_data.get("model_list"):
         ]}
         for k, v in model_items.items():
             print(k, ":", v)
-            setattr(nn.ax_model_props, k, v)
+            setattr(nn.ax_props, k, v)
         model_items = {k:v for k, v in model.items() if k in [
                 "ueviewer_mat",
                 "texture_path",
@@ -52,7 +52,7 @@ if ml := driver_data.get("model_list"):
         ]}
         for k, v in model_items.items():
             print(k, ":", v)
-            q = getattr(nn.ax_model_props, k)
+            q = getattr(nn.ax_props, k)
             r = model.get(k).get("file_path")
             setattr(q, "file_path", r)
             print(q, ":", r)

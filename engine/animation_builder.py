@@ -32,6 +32,7 @@ echo = Echo()
 @dataclass
 class PreviousAnimation:
     """this is a hack to keep shorter animations from setting the frame end"""
+
     frame_end: int = 0
 
 
@@ -136,7 +137,7 @@ def build_animation(
 
         blender_action = bpy.data.actions.new(action_name)
 
-        if blender_version >= (5,0,0):
+        if blender_version >= (5, 0, 0):
             action_slot = blender_action.slots.new(armature_object.id_type, "Slot")
             channelbag = anim_utils.action_ensure_channelbag_for_slot(blender_action, action_slot)
         else:
@@ -144,7 +145,7 @@ def build_animation(
 
         armature_animation_data.action = blender_action
 
-        if blender_version >= (5,0,0):
+        if blender_version >= (5, 0, 0):
             armature_animation_data.action_slot = action_slot
             psa_bones = create_fcurves(psa_bones=psa_bones, blender_action=channelbag)
         else:
@@ -214,14 +215,35 @@ def build_animation(
 
                     if anim_props["use_translation"]:
                         for index in range(3):
-                            psa_bone.fcurves_location[index].keyframe_points.insert(
+                            new_keyframe = psa_bone.fcurves_location[index].keyframe_points.insert(
                                 raw_frame_index, pos[index]
-                            ).interpolation = "LINEAR"
+                            )
+                            # new_keyframe.interpolation = anim_props["interpolation"]
+                            # new_keyframe.easing = anim_props["easing"]
 
                     for index in range(4):
-                        psa_bone.fcurves_rotation[index].keyframe_points.insert(
+                        new_keyframe = psa_bone.fcurves_rotation[index].keyframe_points.insert(
                             raw_frame_index, rot[index]
-                        ).interpolation = "LINEAR"
+                        )
+                        # new_keyframe.interpolation = anim_props["interpolation"]
+                        # new_keyframe.easing = anim_props["easing"]
+
+                    for f_curve in psa_bone.fcurves_location:
+                        f_curve.update()
+
+                    for f_curve in psa_bone.fcurves_rotation:
+                        f_curve.update()
+
+                    # if anim_props["use_translation"]:
+                    #     for index in range(3):
+                    #         psa_bone.fcurves_location[index].keyframe_points.insert(
+                    #             raw_frame_index, pos[index]
+                    #         ).interpolation = "LINEAR"
+
+                    # for index in range(4):
+                    #     psa_bone.fcurves_rotation[index].keyframe_points.insert(
+                    #         raw_frame_index, rot[index]
+                    #     ).interpolation = "LINEAR"
 
                 # advance the keyframe index for "skipped" bones as there is a 1:1 relationship
                 # between the psa bone list and the keyframe list
